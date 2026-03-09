@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HİPERSONİK FÜZE | PORTAL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --bg: #000000;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        canvas#starCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        /* ── GİRİŞ EKRANI ── */
+        #loginPage {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 60px 45px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
+        }
+
+        .logo-inner {
+            width: 25px;
+            height: 25px;
+            border: 3px solid white;
+            border-radius: 4px;
+            transform: rotate(45deg);
+        }
+
+        .login-box h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .login-box p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 12px;
+            left: 0;
+            color: var(--text-dim);
+            pointer-events: none;
+            transition: 0.3s ease all;
+        }
+
+        .input-group input:focus~label,
+        .input-group input.active~label {
+            top: -15px;
+            font-size: 0.8rem;
+            color: var(--primary);
+        }
+
+        .input-group .bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            transition: 0.4s ease all;
+        }
+
+        .input-group input:focus~.bar {
+            width: 100%;
+        }
+
+        .error-msg {
+            color: #ff4444;
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            text-shadow: 0 0 10px rgba(255, 60, 60, 0.7);
+        }
+
+        .error-msg.show {
+            opacity: 1;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 210, 255, 0.3);
+        }
+
+        /* Tarayıcı autofill temizliği */
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0px 1000px #000000 inset !important;
+            -webkit-text-fill-color: white !important;
+        }
+
+        /* ── GALERİ EKRANI ── */
+        #galleryPage {
+            display: none;
+            position: relative;
+            z-index: 1;
+            padding-top: 80px;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 40px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-logout {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-logout:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        main {
+            padding: 60px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+        }
+
+        .page-title span {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-sub {
+            color: var(--text-dim);
+            margin-bottom: 50px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 28px;
+        }
+
+        .video-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 210, 255, 0.15);
+        }
+
+        .video-thumb {
+            aspect-ratio: 16/9;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .play-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            transition: background 0.3s;
+        }
+
+        .video-thumb:hover .play-overlay {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .play-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.4);
+        }
+
+        .video-info {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* ── MODAL ── */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-bg.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 92vw;
+            max-width: 1000px;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .modal-toolbar {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-iframe-wrap {
+            aspect-ratio: 16/9;
+            width: 100%;
+        }
+
+        .modal-iframe-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── MOBİL UYUMLULUK ── */
+        @media (max-width: 640px) {
+            .login-box {
+                padding: 40px 25px;
+            }
+
+            h2 {
+                font-size: 1.6rem;
+            }
+
+            nav {
+                padding: 12px 15px;
+            }
+
+            .nav-logo {
+                font-size: 0.9rem;
+            }
+
+            main {
+                padding: 40px 15px;
+            }
+
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="starCanvas"></canvas>
+
+    <!-- GİRİŞ SAYFASI -->
+    <div id="loginPage">
+        <div class="login-box">
+            <div class="logo">
+                <div class="logo-inner"></div>
+            </div>
+            <h2>HİPERSONİK FÜZE</h2>
+            <p>Devam etmek için lütfen giriş yapın.</p>
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="text" id="username" required autocomplete="off">
+                    <label>Kullanıcı Adı</label>
+                    <div class="bar"></div>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="password" required autocomplete="off">
+                    <label>Şifre</label>
+                    <div class="bar"></div>
+                </div>
+                <div id="errorMsg" class="error-msg">Giriş bilgileri hatalı!</div>
+                <button type="submit" class="login-btn">Giriş Yap</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- GALERİ SAYFASI -->
+    <div id="galleryPage">
+        <nav>
+            <div class="nav-logo">NE DİYOOO OLUM BUUUU?</div>
+            <button class="nav-logout" onclick="logout()">Çıkış Yap</button>
+        </nav>
+        <main>
+            <h1 class="page-title">🎬 <span>Galeri</span></h1>
+            <p class="page-sub">İzlemek istediğiniz videoya tıklayın.</p>
+            <div class="video-grid">
+                <div class="video-card">
+                    <div class="video-thumb" style="background-image: url('thumb1.png')"
+                        onclick="openModal('https://go.screenpal.com/player/cOeQ6xnZtne', 'FATMA AKTAŞ 1')">
+                        <div class="play-overlay">
+                            <div class="play-btn">
+                                <svg width="30" height="30" viewBox="0 0 24 24" fill="white">
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                            </div>
+                            <span>İzlemek için tıkla</span>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <span>FATMA AKTAŞ 1</span>
+                        <span style="color:var(--primary)">#1</span>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <div class="video-thumb" style="background-image: url('thumb2.png')"
+                        onclick="openModal('https://go.screenpal.com/player/cOeQ6ynZtnw', 'FATMA AKTAŞ 2')">
+                        <div class="play-overlay">
+                            <div class="play-btn">
+                                <svg width="30" height="30" viewBox="0 0 24 24" fill="white">
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                            </div>
+                            <span>İzlemek için tıkla</span>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <span>FATMA AKTAŞ 2</span>
+                        <span style="color:var(--primary)">#2</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- VİDEO MODAL -->
+    <div class="modal-bg" id="videoModal">
+        <div class="modal-box">
+            <div class="modal-toolbar">
+                <span id="modalTitle">Video</span>
+                <button onclick="closeModal()"
+                    style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem">✕</button>
+            </div>
+            <div class="modal-iframe-wrap">
+                <iframe id="videoFrame" src="" allowfullscreen allow="autoplay; fullscreen"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, stars = [], shootingStars = [];
+
+        function initStars() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            stars = Array.from({ length: 300 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 1.5 + 0.5,
+                o: Math.random(),
+                s: Math.random() * 0.01 + 0.005
+            }));
+        }
+
+        class ShootingStar {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height * 0.5;
+                this.len = Math.random() * 100 + 50;
+                this.speed = Math.random() * 10 + 5;
+                this.opacity = 1;
+                this.active = true;
+            }
+            draw() {
+                if (!this.active) return;
+                this.x += this.speed;
+                this.y += this.speed * 0.5;
+                this.opacity -= 0.015;
+                if (this.opacity <= 0 || this.x > width || this.y > height) this.active = false;
+
+                // Pembe Efekti
+                ctx.strokeStyle = `rgba(255, 182, 193, ${this.opacity})`; // Light Pink
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = 'pink';
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x - this.len, this.y - this.len * 0.5);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Sabit yıldızlar
+            stars.forEach(s => {
+                s.o += s.s;
+                if (s.o > 1 || s.o < 0) s.s = -s.s;
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(s.o)})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Kayan yıldızlar - Sadece galeri açıksa veya genel (User Galeri dediği için kontrol ekleyebiliriz)
+            if (document.getElementById('galleryPage').style.display === 'block') {
+                if (Math.random() < 0.05 && shootingStars.length < 5) {
+                    shootingStars.push(new ShootingStar());
+                }
+            }
+
+            shootingStars = shootingStars.filter(s => s.active);
+            shootingStars.forEach(s => s.draw());
+
+            requestAnimationFrame(drawStars);
+        }
+
+        window.addEventListener('resize', initStars);
+        initStars();
+        drawStars();
+
+        // ── GİRİŞ MANTIĞI ──
+        const loginForm = document.getElementById('loginForm');
+        const loginPage = document.getElementById('loginPage');
+        const galleryPage = document.getElementById('galleryPage');
+        const inputs = document.querySelectorAll('.input-group input');
+
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                input.value ? input.classList.add('active') : input.classList.remove('active');
+            });
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if (u === 'FÜZE' && p === 'S400') {
+                loginPage.style.display = 'none';
+                galleryPage.style.display = 'block';
+                window.scrollTo(0, 0);
+            } else {
+                const err = document.getElementById('errorMsg');
+                err.classList.add('show');
+                setTimeout(() => err.classList.remove('show'), 3000);
+            }
+        });
+
+        function logout() {
+            location.reload(); // En temiz çıkış yolu
+        }
+
+        // ── MODAL MANTIĞI ──
+        const modal = document.getElementById('videoModal');
+        const frame = document.getElementById('videoFrame');
+        const mTitle = document.getElementById('modalTitle');
+
+        function openModal(url, title) {
+            frame.src = url;
+            mTitle.textContent = title;
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+            frame.src = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+    </script>
+</body>
+
+</html>
